@@ -224,9 +224,9 @@ def main():
             else:
                 print(f"OK {name} last={rows[-1][0]} daily0={daily[0] if daily else None}")
     if args.write:
-        idx = build_reports_index(tickers)
-        (reports_dir / "reports_public.md").write_text(idx, encoding="utf-8")
-        print("UPDATED reports_public.md")
+        # Keep the existing public index layout (categories, leverage ratios, Telegram link).
+        # Do not replace reports/reports_public.md on each daily run.
+        print("KEPT reports_public.md")
     print("META", json.dumps(meta, ensure_ascii=False))
 
 

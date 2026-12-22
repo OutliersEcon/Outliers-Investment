@@ -1,28 +1,16 @@
-# Apps Script 改動（尚未部署）
+# Apps Script 改動（已部署）
 
-呢個資料夾係準備好、可以貼上／用 clasp 部署嘅版本。
-**代理人無瀏覽器，唔會自稱已經部署。** 請你喺 Google Apps Script 編輯器手動更新。
+專案：LETF bot (reborn)
+https://script.google.com/home/projects/1ISNq1ziSYp8WVqF_FK88cKrvv89XC01Bw42qxSY22sBOT7Cayd13ZAM4/edit
 
-專案：https://script.google.com/home/projects/1ISNq1ziSYp8WVqF_FK88cKrvv89XC01Bw42qxSY22sBOT7Cayd13ZAM4/edit
+2026-12-23 已用 clasp 將以下改動推上專案，並建立版本 38。原有 37 個網頁應用程式部署全部改指向版本 38，所以無論 Telegram webhook 指向邊一個部署，都會用新程式。
 
-## 目標
+## 改動
 
-Telegram bot 改為讀本 repo 嘅 telegram-cache/{GROUP}.txt（由 GitHub Action 每日更新），不再依賴易錯嘅 Google Sheets 價格。
+- `cache.gs`：`getCachedOrGenerateReport` 改為讀取本 repo 的 `telegram-cache/{GROUP}.txt`，不再用 Google Sheets 價格計報告。快取鍵改為 `report_github_{GROUP}`，避免繼續送出舊 Sheets 快取。快取仍是 6 小時。
+- `github_source.gs`：從 GitHub raw 讀取預先計好的 bull + bear 報告，並補回原本的咖啡連結。
+- `GitHub-report.gs`：`uploadETFReportToGitHub` 開頭直接跳過，避免舊的 Sheets 上傳覆蓋 Yahoo 報告。
+- Telegram 指令沒有增加。`/start` 列出的指令維持原樣。
+- 用戶紀錄仍然寫入 raw sheet 的 `users` 分頁。
 
-回覆文字格式同舊 generateComprehensiveDecayReport 一致（bull + bear，連 coffee link）。
-
-## 部署步驟
-
-1. 打開上面 Apps Script 專案。
-2. 新增或取代檔案：
-   - github_source.gs（本目錄）
-   - 用 cache.gs 取代舊 cache（或合併 getCachedOrGenerateReport）
-   - 用 telegram_commands_snippet.gs 更新 handleTextCommand（加入 USD/SSG、CONL/CONI、TECL/TECS）
-3. Script Properties 可保留 Telegram token；Sheets ID 可留低畀 users 日誌，但價格路徑唔再需要。
-4. 部署 → 管理部署 → 新版本（網頁應用程式），確保 DEPLOY_ID / webhook 仍然指向最新 deployment。
-5. 喺 Telegram 打 /TQQQ 同 /USD 試；再用 admin /CACHE（若保留）清 cache。
-6. 可停用舊嘅 time-driven triggers：copyAllETFData、uploadAllIndividualETFReports、resetAllUpdateFlags（改由 GitHub Action 負責）。
-
-## 原始備份
-
-Box 路徑：/workspace/true-decay/apps-script-backup/（2026-08-21 備份）。Live 專案可能更新；部署前請對照 live。
+價格計算由 GitHub Action 負責，公式與期間規則不變。
