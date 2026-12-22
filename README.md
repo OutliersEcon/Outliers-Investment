@@ -21,7 +21,7 @@ python3 scripts/compute_decay_reports.py --write --telegram-dir telegram-cache
 
 ## Apps Script / Telegram
 
-見 `apps-script/README.md`。2026-12-23 已部署：Telegram 改讀 GitHub `telegram-cache`，舊 Sheets 報告上傳已停用。
+Telegram bot 讀取本 repo 的 `telegram-cache/*.txt`。Apps Script 程式碼不存放在這個公開 repo。
 
 ## 舊 Google Sheets 流程
 
