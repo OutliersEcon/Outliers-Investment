@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import ETF_GROUPS, all_yahoo_symbols, symbol_to_filename  # noqa: E402
+from config import ARCHIVE_ONLY_SYMBOLS, ETF_GROUPS, all_yahoo_symbols, symbol_to_filename  # noqa: E402
 
 UA = "Mozilla/5.0 (compatible; OutliersTrueDecay/1.0; +https://github.com/OutliersEcon/Outliers-Investment)"
 
@@ -143,6 +143,7 @@ def main():
     symbols = args.symbol or all_yahoo_symbols()
     results = []
     errors = []
+    warnings = []
     for i, sym in enumerate(symbols):
         try:
             r = fetch_symbol(sym, data_dir, full=args.full)
@@ -150,7 +151,13 @@ def main():
             print(json.dumps(r, ensure_ascii=False))
         except Exception as e:
             err = {"symbol": sym, "error": str(e)}
-            errors.append(err)
+            if sym in ARCHIVE_ONLY_SYMBOLS and not args.symbol:
+                # Archive-only symbols are not used by any report; keep the
+                # existing file and do not fail the daily report update.
+                err["archive_only_warning"] = True
+                warnings.append(err)
+            else:
+                errors.append(err)
             print(json.dumps(err, ensure_ascii=False), file=sys.stderr)
         if i + 1 < len(symbols):
             time.sleep(args.sleep)
@@ -159,6 +166,7 @@ def main():
         "errors": len(errors),
         "changed": sum(1 for r in results if r.get("changed")),
         "error_detail": errors,
+        "archive_warnings": warnings,
     }
     print("SUMMARY", json.dumps(summary, ensure_ascii=False))
     if errors:
