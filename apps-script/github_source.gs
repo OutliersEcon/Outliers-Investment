@@ -1,13 +1,13 @@
 /**
  * Read precomputed True Decay telegram text from the public GitHub repo.
- * Source of truth is now GitHub Action + Yahoo Finance (not Google Sheets prices).
+ * Source of truth is GitHub Action + Yahoo Finance daily Close, not Google Sheets prices.
  */
 var TRUE_DECAY_GITHUB_RAW_BASE =
   "https://raw.githubusercontent.com/OutliersEcon/Outliers-Investment/main/telegram-cache";
 
 /**
  * Fetch one group report (bull+bear) from GitHub raw.
- * @param {string} groupName - e.g. "TQQQ", "USD", "TECL"
+ * @param {string} groupName - e.g. "TQQQ"
  * @return {string}
  */
 function fetchDecayReportFromGitHub(groupName) {
@@ -15,18 +15,18 @@ function fetchDecayReportFromGitHub(groupName) {
   const resp = UrlFetchApp.fetch(url, {
     muteHttpExceptions: true,
     followRedirects: true,
-    headers: { "Cache-Control": "no-cache" },
+    headers: { "Cache-Control": "no-cache" }
   });
   const code = resp.getResponseCode();
   const body = resp.getContentText();
-  if (code !== 200 || !body || body.indexOf("404") === 0) {
+  if (code !== 200 || !body) {
     throw new Error("GitHub fetch failed for " + groupName + " HTTP " + code);
   }
   return body.replace(/\s+$/, "");
 }
 
 /**
- * Same user-facing text as old generateComprehensiveDecayReport, including coffee link.
+ * Same user-facing text as generateComprehensiveDecayReport, including the coffee link.
  */
 function generateComprehensiveDecayReportFromGitHub(
   sheetName,
