@@ -1,76 +1,32 @@
-## Available Decay Reports
+# True Decay 報告列表
 
-### Nasdaq 100
+由 Yahoo Finance 日線（Close，分割調整、非股息調整）自動計算。
 
-| Ticker          | Leverage Ratio |
-| :---------------: | :--------------: |
-| [TQQQ](TQQQ.md) | 3              |
-| [SQQQ](SQQQ.md) | -3             |
-| [QLD](QLD.md)   | 2              |
-| [QID](QID.md)   | -2             |
-
-### S&P 500
-
-| Ticker          | Leverage Ratio |
-| :---------------: | :--------------: |
-| [UPRO](UPRO.md) | 3              |
-| [SPXS](SPXS.md) | -3             |
-| [SSO](SSO.md)   | 2              |
-| [SDS](SDS.md)   | -2             |
-
-### Russell 2000
-
-| Ticker        | Leverage Ratio |
-| :-------------: | :--------------: |
-| [TNA](TNA.md) | 3              |
-| [TZA](TZA.md) | -3             |
-
-### SOXX
-
-| Ticker        | Leverage Ratio |
-| :-------------: | :--------------: |
-| [SOXL](SOXL.md) | 3              |
-| [SOXS](SOXS.md) | -3             |
-
-### FXI
-
-| Ticker        | Leverage Ratio |
-| :-------------: | :--------------: |
-| [YINN](YINN.md) | 3              |
-| [YANG](YANG.md) | -3             |
-
-### Treasury Bonds
-
-| Ticker        | Leverage Ratio |
-| :-------------: | :--------------: |
-| [TMF](TMF.md) | 3              |
-| [TMV](TMV.md) | -3             |
-
-### Gold
-
-| Ticker        | Leverage Ratio |
-| :-------------: | :--------------: |
-| [UGL](UGL.md) | 2              |
-| [GLL](GLL.md) | -2             |
-
-### Single Stocks
-
-| Ticker          | Leverage Ratio | Underlying |
-| :---------------: | :--------------: | :----------: |
-| [TSLL](TSLL.md) | 2              | Tesla      |
-| [TSDD](TSDD.md) | -2             | Tesla      |
-
-### Crypto
-
-| Ticker          | Leverage Ratio | Underlying |
-| :---------------: | :--------------: | :----------: |
-| [CONL](CONL.md) | 2              | Bitcoin    |
-| [CONI](CONI.md) | -2             | Bitcoin    |
-
-***
-
-[Telegram bot](https://t.me/LeveragedETF_bot)
+- [CONI](CONI)
+- [CONL](CONL)
+- [GLL](GLL)
+- [QID](QID)
+- [QLD](QLD)
+- [SDS](SDS)
+- [SOXL](SOXL)
+- [SOXS](SOXS)
+- [SPXS](SPXS)
+- [SQQQ](SQQQ)
+- [SSG](SSG)
+- [SSO](SSO)
+- [TECL](TECL)
+- [TECS](TECS)
+- [TMF](TMF)
+- [TMV](TMV)
+- [TNA](TNA)
+- [TQQQ](TQQQ)
+- [TSDD](TSDD)
+- [TSLL](TSLL)
+- [TZA](TZA)
+- [UGL](UGL)
+- [UPRO](UPRO)
+- [USD](USD)
+- [YANG](YANG)
+- [YINN](YINN)
 
 [回到主頁](https://outliersecon.github.io/Outliers-Investment/)
-
-[Buy Me a Coffee 請我飲杯咖啡](https://buymeacoffee.com/outliersecon)
