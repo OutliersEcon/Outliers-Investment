@@ -91,12 +91,23 @@ ETF_GROUPS = [
 ]
 
 
+# Symbols archived daily but NOT used by any published decay report yet.
+# ^BCBCLI = Bloomberg Commodity Balanced WTI Crude Oil Index, the official
+# benchmark of SCO / UCO. Yahoo only started serving it on 2026-12-22, so the
+# archive begins there. Do not substitute USO. Stored as BCBCLI_index_daily.jsonl.
+ARCHIVE_ONLY_SYMBOLS = [
+    "^BCBCLI",
+]
+
 def all_yahoo_symbols():
     seen = []
     for g in ETF_GROUPS:
         for s in g["yahoo"]:
             if s not in seen:
                 seen.append(s)
+    for s in ARCHIVE_ONLY_SYMBOLS:
+        if s not in seen:
+            seen.append(s)
     return seen
 
 
