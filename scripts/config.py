@@ -97,6 +97,17 @@ ETF_GROUPS = [
 # archive begins there. Do not substitute USO. Stored as BCBCLI_index_daily.jsonl.
 ARCHIVE_ONLY_SYMBOLS = [
     "^BCBCLI",
+    # NYSE Semiconductor Index, the official benchmark of SOXL / SOXS.
+    # ^ICESEMI = price return (daily history from 2025-10-23).
+    # ^ICESEMIT = total return (Direxion names ICESEMIT as the target index).
+    # ^ICESEMIN = net total return. Yahoo serves only the latest day for the
+    # TR / NTR versions, so those archives start on 2026-12-22.
+    # Stored as ICESEMI_index_daily.jsonl, ICESEMIT_index_daily.jsonl,
+    # ICESEMIN_index_daily.jsonl. Not in ETF_GROUPS: published SOXL / SOXS
+    # reports still use SOXX.
+    "^ICESEMI",
+    "^ICESEMIT",
+    "^ICESEMIN",
 ]
 
 def all_yahoo_symbols():
