@@ -81,6 +81,13 @@ ETF_GROUPS = [
         "yahoo": ["XLK", "TECL", "TECS"],
         "leverage_ratios": [1, 3, -3],
     },
+    {
+        # Both are +2x daily NVDA. Grouped so one telegram-cache file serves both.
+        "name": "NVDL",
+        "asset_names": ["NVDA", "NVDL", "NVDX"],
+        "yahoo": ["NVDA", "NVDL", "NVDX"],
+        "leverage_ratios": [1, 2, 2],
+    },
 ]
 
 

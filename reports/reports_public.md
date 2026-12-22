@@ -59,6 +59,8 @@
 | :---------------: | :--------------: | :----------: |
 | [TSLL](TSLL.md) | 2              | Tesla      |
 | [TSDD](TSDD.md) | -2             | Tesla      |
+| [NVDL](NVDL.md) | 2              | NVIDIA     |
+| [NVDX](NVDX.md) | 2              | NVIDIA     |
 
 ### Crypto
 
