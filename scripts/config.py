@@ -179,6 +179,16 @@ ETF_GROUPS = [
         "leverage_ratios": [1, -2],
     },
     {
+        # SVIX (Volatility Shares -1x Short VIX Futures ETF): benchmark is the
+        # Short VIX Futures Index (SHORTVOL), an excess-return index. SVIX seeks
+        # daily results that correspond to SHORTVOL, so its ratio versus
+        # SHORTVOL is 1. No leverage change found since launch (2022-03-30).
+        "name": "SVIX",
+        "asset_names": ["SHORTVOL", "SVIX"],
+        "yahoo": ["^SHORTVOL", "SVIX"],
+        "leverage_ratios": [1, 1],
+    },
+    {
         # FAS / FAZ track the Financial Select Sector Index (Russell 1000 Financial Services
         # Index before 2022-08-01). XLF is the proxy.
         "name": "FAS",
