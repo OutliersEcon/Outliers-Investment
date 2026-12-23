@@ -5,6 +5,8 @@ Formula and period rules match Apps Script decay.gs / report.gs.
 Prices are Yahoo adj_close (split- and distribution-adjusted), not close.
 If a fund changed its daily leverage multiple, each daily step uses the
 multiple that was in effect on the ending date of that step.
+A report page lists the fund's leverage changes only when a change falls
+inside the periods shown on that page.
 """
 from __future__ import annotations
 
@@ -49,16 +51,50 @@ def load_price_series(data_dir: Path, symbol: str) -> dict[str, float]:
 
 
 
+def leverage_schedule(group: dict, asset_index: int) -> list[tuple[str | None, float]]:
+    """Leverage history of one asset as [(first day the ratio applies, ratio), ...].
+
+    The first entry starts at None (the beginning of the data).
+    Each later date is the first day whose daily step (ending on that date)
+    uses the new ratio.
+    """
+    current = group["leverage_ratios"][asset_index]
+    history = (group.get("leverage_history") or {}).get(asset_index)
+    if history:
+        sched = [(d, float(v)) for d, v in history]
+        if sched[-1][1] != float(current):
+            raise ValueError(
+                f"{group['name']} asset {asset_index}: leverage_history ends at "
+                f"{sched[-1][1]} but leverage_ratios says {current}"
+            )
+        return sched
+    before = (group.get("leverage_before") or {}).get(asset_index)
+    if before:
+        old, change = before
+        return [(None, float(old)), (change, float(current))]
+    return [(None, float(current))]
+
+
 def leverage_on(group: dict, asset_index: int, day: date) -> float:
     """Daily leverage in effect on `day`, the ending date of a step."""
-    current = group["leverage_ratios"][asset_index]
-    before = (group.get("leverage_before") or {}).get(asset_index)
-    if not before:
-        return current
-    old, change = before
-    if day.isoformat() < change:
-        return old
-    return current
+    lev = None
+    iso = day.isoformat()
+    for start, value in leverage_schedule(group, asset_index):
+        if start is None or iso >= start:
+            lev = value
+        else:
+            break
+    return lev
+
+
+def leverage_changes(group: dict, asset_index: int) -> list[tuple[str, float, float]]:
+    """Every change as (first day with the new ratio, old ratio, new ratio)."""
+    sched = leverage_schedule(group, asset_index)
+    out = []
+    for (prev_start, prev), (start, new) in zip(sched, sched[1:]):
+        if new != prev:
+            out.append((start, prev, new))
+    return out
 
 
 def period_decay(rows, i0: int, i1: int, asset_index: int, group: dict):
@@ -91,30 +127,34 @@ def period_decay(rows, i0: int, i1: int, asset_index: int, group: dict):
     )
 
 
-def join_group(data_dir: Path, group: dict) -> list[tuple[date, float, float, float]]:
-    s0, s1, s2 = group["yahoo"]
-    m0 = load_price_series(data_dir, s0)
-    m1 = load_price_series(data_dir, s1)
-    m2 = load_price_series(data_dir, s2)
-    common = sorted(set(m0) & set(m1) & set(m2))
+def asset_indices(group: dict) -> list[int]:
+    """Asset positions in a group: [1, 2], or [1] for a group with one ETF."""
+    return list(range(1, len(group["yahoo"])))
+
+
+def join_group(data_dir: Path, group: dict) -> list[tuple]:
+    """Rows of (date, underlying, asset1[, asset2]) on common trading days."""
+    maps = [load_price_series(data_dir, sym) for sym in group["yahoo"]]
+    common = sorted(set.intersection(*[set(m) for m in maps]))
     rows = []
     for d in common:
-        rows.append((datetime.strptime(d, "%Y-%m-%d").date(), m0[d], m1[d], m2[d]))
+        rows.append((datetime.strptime(d, "%Y-%m-%d").date(), *[m[d] for m in maps]))
     return rows
 
 
-def last_of_month(rows):
+def last_of_period(rows, key):
     m = {}
-    for d, u, b, e in rows:
-        m[(d.year, d.month)] = (d, u, b, e)
+    for row in rows:
+        m[key(row[0])] = row
     return [m[k] for k in sorted(m)]
 
 
+def last_of_month(rows):
+    return last_of_period(rows, lambda d: (d.year, d.month))
+
+
 def last_of_year(rows):
-    y = {}
-    for d, u, b, e in rows:
-        y[d.year] = (d, u, b, e)
-    return [y[k] for k in sorted(y)]
+    return last_of_period(rows, lambda d: d.year)
 
 
 def daily_lines(rows, asset_index, group, n=6):
@@ -163,7 +203,53 @@ def yearly_lines(rows, asset_index, group, n=6):
     return out[-n:]
 
 
-def format_markdown(asset_name: str, daily, monthly, yearly, days=6, months=6, years=6) -> str:
+def displayed_window_start(rows, days=6, months=6, years=6):
+    """Earliest date that a displayed period starts from.
+
+    The page shows the last `days` daily steps, the last `months` monthly
+    periods and the last `years` yearly periods. Each period starts at the
+    close before its first step, so the window start is the earliest of
+    those starting dates.
+    """
+    starts = []
+    if len(rows) >= 2:
+        starts.append(rows[max(0, len(rows) - (days + 1))][0])
+    ms = last_of_month(rows)
+    if len(ms) >= 2:
+        first = max(1, len(ms) - months)
+        starts.append(ms[first - 1][0])
+    ys = last_of_year(rows)
+    if len(ys) >= 2:
+        first = max(1, len(ys) - years)
+        starts.append(ys[first - 1][0])
+    return min(starts) if starts else None
+
+
+def fmt_lev(x: float) -> str:
+    return f"{x:g}"
+
+
+def leverage_change_notes(rows, asset_index, group, days=6, months=6, years=6) -> list[str]:
+    """Notes for leverage changes inside the periods displayed on this page."""
+    changes = leverage_changes(group, asset_index)
+    if not changes or not rows:
+        return []
+    start = displayed_window_start(rows, days, months, years)
+    last = rows[-1][0]
+    notes = []
+    for change, old, new in changes:
+        d = datetime.strptime(change, "%Y-%m-%d").date()
+        # Inside the displayed window: after its starting close, up to the last date.
+        if start is not None and start < d <= last:
+            notes.append(
+                f"{d.year}年{d.month}月{d.day}日：每日槓桿由 {fmt_lev(old)} 倍改為 {fmt_lev(new)} 倍"
+            )
+    return notes
+
+
+def format_markdown(
+    asset_name: str, daily, monthly, yearly, days=6, months=6, years=6, lev_notes=None
+) -> str:
     # Match Apps Script formatDecayReportAsMarkdown for a single-asset report
     lines = [
         f"# Decay Report for {asset_name}",
@@ -181,6 +267,10 @@ def format_markdown(asset_name: str, daily, monthly, yearly, days=6, months=6, y
     lines += ["", f"### 3. 過去{years}年嘅decay", ""]
     for x in yearly:
         lines.append(f"- {x}")
+    if lev_notes:
+        lines += ["", "### 槓桿比率改動", ""]
+        for x in lev_notes:
+            lines.append(f"- {x}")
     lines += [
         "",
         "------------------------------",
@@ -199,7 +289,7 @@ def format_markdown(asset_name: str, daily, monthly, yearly, days=6, months=6, y
 def telegram_text(group, rows, days=6, months=6, years=6) -> str:
     """Same wording as generateComprehensiveDecayReport (bull + bear)."""
     parts = []
-    for asset_index in (1, 2):
+    for asset_index in asset_indices(group):
         name = group["asset_names"][asset_index]
         d = "\n".join(daily_lines(rows, asset_index, group, days))
         m = "\n".join(monthly_lines(rows, asset_index, group, months))
@@ -260,12 +350,13 @@ def main():
             (tdir / f"{group['name']}.txt").write_text(
                 telegram_text(group, rows) + "\n", encoding="utf-8"
             )
-        for asset_index in (1, 2):
+        for asset_index in asset_indices(group):
             name = group["asset_names"][asset_index]
             daily = daily_lines(rows, asset_index, group)
             monthly = monthly_lines(rows, asset_index, group)
             yearly = yearly_lines(rows, asset_index, group)
-            md = format_markdown(name, daily, monthly, yearly)
+            notes = leverage_change_notes(rows, asset_index, group)
+            md = format_markdown(name, daily, monthly, yearly, lev_notes=notes)
             tickers.append(name)
             out_path = reports_dir / f"{name}.md"
             if args.write:

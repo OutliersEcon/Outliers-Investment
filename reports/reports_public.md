@@ -17,6 +17,10 @@
 | [SPXS](SPXS.md) | -3 |
 | [SSO](SSO.md) | 2 |
 | [SDS](SDS.md) | -2 |
+| [SPXL](SPXL.md) | 3 |
+| [SPXU](SPXU.md) | -3 |
+| [SH](SH.md) | -1 |
+| [SPDN](SPDN.md) | -1 |
 
 ### Russell 2000
 
@@ -55,6 +59,29 @@
 | [UGL](UGL.md) | 2 |
 | [GLL](GLL.md) | -2 |
 
+### Gold Miners
+
+| Ticker | Leverage Ratio |
+| :-------------: | :--------------: |
+| [NUGT](NUGT.md) | 2 |
+| [DUST](DUST.md) | -2 |
+
+### Silver
+
+| Ticker | Leverage Ratio |
+| :-------------: | :--------------: |
+| [AGQ](AGQ.md) | 2 |
+| [ZSL](ZSL.md) | -2 |
+
+### Financials
+
+| Ticker | Leverage Ratio |
+| :-------------: | :--------------: |
+| [FAS](FAS.md) | 3 |
+| [FAZ](FAZ.md) | -3 |
+| [SKF](SKF.md) | -2 |
+| [SEF](SEF.md) | -1 |
+
 ### Technology
 
 | Ticker | Leverage Ratio |
@@ -80,6 +107,11 @@
 | [ANTY](ANTY.md) | -2 | Anthropic |
 | [SPCH](SPCH.md) | 2 | SpaceX |
 | [SSPC](SSPC.md) | -2 | SpaceX |
+| [MSFU](MSFU.md) | 2 | Microsoft |
+| [MSFD](MSFD.md) | -1 | Microsoft |
+| [MUU](MUU.md) | 2 | Micron |
+| [MUD](MUD.md) | -1 | Micron |
+| [MUZ](MUZ.md) | -2 | Micron |
 
 ### Crypto
 

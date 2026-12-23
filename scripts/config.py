@@ -2,6 +2,14 @@
 
 # Each group: sheet/group name, display names [underlying, bull, bear],
 # Yahoo tickers [underlying, bull, bear], leverage [1, bull, bear].
+# A group may have only one ETF: names/tickers/leverage [underlying, etf].
+#
+# Leverage changes (optional, per asset index 1 or 2):
+#   "leverage_before": {1: (old, "YYYY-MM-DD")}
+#       one change; steps ending before that date use old, from that date the current ratio.
+#   "leverage_history": {1: [(None, first), ("YYYY-MM-DD", next), ...]}
+#       any number of changes; each date is the first day whose daily step uses the new ratio.
+#       The last entry must equal leverage_ratios for that asset.
 ETF_GROUPS = [
     {
         "name": "TQQQ",
@@ -126,6 +134,76 @@ ETF_GROUPS = [
         "asset_names": ["SPCX", "SPCH", "SSPC"],
         "yahoo": ["SPCX", "SPCH", "SSPC"],
         "leverage_ratios": [1, 2, -2],
+    },
+    {
+        # SPXL / SPXU: +3x / -3x S&P 500. Benchmark SPY, same as SSO / SDS and UPRO / SPXS.
+        "name": "SPXL",
+        "asset_names": ["SPY", "SPXL", "SPXU"],
+        "yahoo": ["SPY", "SPXL", "SPXU"],
+        "leverage_ratios": [1, 3, -3],
+    },
+    {
+        # SH and SPDN are both -1x S&P 500. Grouped so one telegram-cache file serves both.
+        "name": "SH",
+        "asset_names": ["SPY", "SH", "SPDN"],
+        "yahoo": ["SPY", "SH", "SPDN"],
+        "leverage_ratios": [1, -1, -1],
+    },
+    {
+        "name": "MUU",
+        "asset_names": ["MU", "MUU", "MUD"],
+        "yahoo": ["MU", "MUU", "MUD"],
+        "leverage_ratios": [1, 2, -1],
+    },
+    {
+        # MUZ is -2x MU. No partner in this group: one underlying, one ETF.
+        "name": "MUZ",
+        "asset_names": ["MU", "MUZ"],
+        "yahoo": ["MU", "MUZ"],
+        "leverage_ratios": [1, -2],
+    },
+    {
+        # FAS / FAZ track the Financial Select Sector Index (Russell 1000 Financial Services
+        # Index before 2022-08-01). XLF is the proxy.
+        "name": "FAS",
+        "asset_names": ["XLF", "FAS", "FAZ"],
+        "yahoo": ["XLF", "FAS", "FAZ"],
+        "leverage_ratios": [1, 3, -3],
+    },
+    {
+        # SKF -2x and SEF -1x financials. XLF is the proxy.
+        "name": "SKF",
+        "asset_names": ["XLF", "SKF", "SEF"],
+        "yahoo": ["XLF", "SKF", "SEF"],
+        "leverage_ratios": [1, -2, -1],
+    },
+    {
+        # Official index: NYSE Arca Gold Miners Index. Yahoo ^GDM has almost no history,
+        # so GDX is the proxy. Leverage history (multiple changes are supported):
+        # NUGT 2x -> 3x from 2011-12-01, back to 2x from 2020-04-01 (after the 2020-03-31 close).
+        "name": "NUGT",
+        "asset_names": ["GDX", "NUGT", "DUST"],
+        "yahoo": ["GDX", "NUGT", "DUST"],
+        "leverage_ratios": [1, 2, -2],
+        "leverage_history": {
+            1: [(None, 2), ("2011-12-01", 3), ("2020-04-01", 2)],
+            2: [(None, -2), ("2011-12-01", -3), ("2020-04-01", -2)],
+        },
+    },
+    {
+        # Official benchmark: Bloomberg Silver Subindex. SLV is the proxy.
+        "name": "AGQ",
+        "asset_names": ["SLV", "AGQ", "ZSL"],
+        "yahoo": ["SLV", "AGQ", "ZSL"],
+        "leverage_ratios": [1, 2, -2],
+    },
+    {
+        "name": "MSFU",
+        "asset_names": ["MSFT", "MSFU", "MSFD"],
+        "yahoo": ["MSFT", "MSFU", "MSFD"],
+        "leverage_ratios": [1, 2, -1],
+        # Direxion raised MSFU from 1.5x to 2x effective 2024-04-02. MSFD stayed -1x.
+        "leverage_before": {1: (1.5, "2024-04-02")},
     },
 ]
 
