@@ -12,27 +12,32 @@
 #       The last entry must equal leverage_ratios for that asset.
 ETF_GROUPS = [
     {
+        # Benchmark: QQQ adj_close, a total-return proxy for Nasdaq-100.
+        # ^NDX is a price index and excludes dividends. See prices/README.md.
         "name": "TQQQ",
-        "asset_names": ["Nasdaq 100", "TQQQ", "SQQQ"],
-        "yahoo": ["^NDX", "TQQQ", "SQQQ"],
+        "asset_names": ["QQQ", "TQQQ", "SQQQ"],
+        "yahoo": ["QQQ", "TQQQ", "SQQQ"],
         "leverage_ratios": [1, 3, -3],
     },
     {
+        # Benchmark: QQQ adj_close (total-return proxy), same as TQQQ / SQQQ.
         "name": "QLD",
-        "asset_names": ["Nasdaq 100", "QLD", "QID"],
-        "yahoo": ["^NDX", "QLD", "QID"],
+        "asset_names": ["QQQ", "QLD", "QID"],
+        "yahoo": ["QQQ", "QLD", "QID"],
         "leverage_ratios": [1, 2, -2],
     },
     {
+        # Benchmark: ^SP500TR, the S&P 500 Total Return Index (dividends reinvested).
+        # SPY adj_close is close but not identical. See prices/README.md.
         "name": "SSO",
-        "asset_names": ["SPY", "SSO", "SDS"],
-        "yahoo": ["SPY", "SSO", "SDS"],
+        "asset_names": ["S&P 500 TR", "SSO", "SDS"],
+        "yahoo": ["^SP500TR", "SSO", "SDS"],
         "leverage_ratios": [1, 2, -2],
     },
     {
         "name": "UPRO",
-        "asset_names": ["S&P 500", "UPRO", "SPXS"],
-        "yahoo": ["SPY", "UPRO", "SPXS"],
+        "asset_names": ["S&P 500 TR", "UPRO", "SPXS"],
+        "yahoo": ["^SP500TR", "UPRO", "SPXS"],
         "leverage_ratios": [1, 3, -3],
     },
     {
@@ -136,17 +141,18 @@ ETF_GROUPS = [
         "leverage_ratios": [1, 2, -2],
     },
     {
-        # SPXL / SPXU: +3x / -3x S&P 500. Benchmark SPY, same as SSO / SDS and UPRO / SPXS.
+        # SPXL / SPXU: +3x / -3x S&P 500. Benchmark ^SP500TR, same as SSO / SDS and UPRO / SPXS.
         "name": "SPXL",
-        "asset_names": ["SPY", "SPXL", "SPXU"],
-        "yahoo": ["SPY", "SPXL", "SPXU"],
+        "asset_names": ["S&P 500 TR", "SPXL", "SPXU"],
+        "yahoo": ["^SP500TR", "SPXL", "SPXU"],
         "leverage_ratios": [1, 3, -3],
     },
     {
         # SH and SPDN are both -1x S&P 500. Grouped so one telegram-cache file serves both.
+        # Benchmark ^SP500TR, same as the other S&P 500 groups.
         "name": "SH",
-        "asset_names": ["SPY", "SH", "SPDN"],
-        "yahoo": ["SPY", "SH", "SPDN"],
+        "asset_names": ["S&P 500 TR", "SH", "SPDN"],
+        "yahoo": ["^SP500TR", "SH", "SPDN"],
         "leverage_ratios": [1, -1, -1],
     },
     {
@@ -227,6 +233,11 @@ ARCHIVE_ONLY_SYMBOLS = [
     "^ICESEMIN",
     # ProShares Ultra SpaceX, +2x SPCX. Archived for comparison, not a published report.
     "SPCF",
+    # Former benchmarks, kept in the daily archive after 2026-12-23:
+    # SPY was the S&P 500 benchmark, ^NDX the Nasdaq-100 benchmark.
+    # S&P 500 groups now use ^SP500TR; Nasdaq-100 groups now use QQQ adj_close.
+    "SPY",
+    "^NDX",
 ]
 
 def all_yahoo_symbols():
