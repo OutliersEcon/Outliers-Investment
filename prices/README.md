@@ -61,3 +61,24 @@ GitHub Action 在美股交易日收市後自動跑。
 - 三個 NYSE Semiconductor Index 代號同樣列在 ARCHIVE_ONLY_SYMBOLS，由每日 GitHub Action 追加。
 - 它們不在 ETF_GROUPS 內，不會產生報告。公開的 SOXL／SOXS 報告仍然以 SOXX 為基準。
 - 這裡只存價格數據，不提供以這個指數計算的 SOXL／SOXS 報告。
+
+### VIX 期貨基準和產品（2026-12-23 起只存檔）
+
+| 檔案 | Yahoo 代號 | 說明 |
+|------|-----------|------|
+| prices/data/SPVXSP_index_daily.jsonl | ^SPVXSP | S&P 500 VIX Short-Term Futures Index（超額回報）。SVXY、UVXY、VIXY 的官方基準；ProShares 招股書所寫的 Bloomberg 代號是 SPVXSPID。VXX 的官方基準是總回報版本 SPVXSTR。 |
+| prices/data/SPVXMP_index_daily.jsonl | ^SPVXMP | S&P 500 VIX Mid-Term Futures Index（超額回報）。VXZ 的官方基準是總回報版本 SPVXMTR。 |
+| prices/data/LONGVOL_index_daily.jsonl | ^LONGVOL | Long VIX Futures Index，UVIX 的官方基準。 |
+| prices/data/SVXY_daily.jsonl | SVXY | ProShares Short VIX Short-Term Futures ETF。 |
+| prices/data/VIXY_daily.jsonl | VIXY | ProShares VIX Short-Term Futures ETF。 |
+| prices/data/UVXY_daily.jsonl | UVXY | ProShares Ultra VIX Short-Term Futures ETF。 |
+| prices/data/VXX_daily.jsonl | VXX | iPath Series B S&P 500 VIX Short-Term Futures ETN。 |
+| prices/data/UVIX_daily.jsonl | UVIX | Volatility Shares 2x Long VIX Futures ETF。 |
+| prices/data/VXZ_daily.jsonl | VXZ | iPath Series B S&P 500 VIX Mid-Term Futures ETN。 |
+
+- 以上代號列在 scripts/config.py 的 ARCHIVE_ONLY_SYMBOLS，由每日 GitHub Action 追加。抓取失敗時只記警告，不會中止每日報告更新。
+- 它們不在 ETF_GROUPS 內，所以不會產生 SVXY、VIXY、UVXY、VXX、UVIX、VXZ 的報告。
+- 三個指數在 Yahoo 的日線都只有 2026-12-22 一日，存檔由 2026-12-22 開始累積。Yahoo 的小時線只有最近約 5 個交易日，沒有用來補歷史。不要用 ^VIX、^SHORTVOL 或 ^LONGVOL 代替 S&P 指數，也不要用逐張期貨合約自行拼接指數。
+- Yahoo 找不到 SPVXSTR 和 SPVXMTR 這兩個總回報指數，所以 VXX 和 VXZ 暫時只存超額回報版本。總回報版本另外計入國庫券利息。
+- Yahoo 另有 ^VXXIDSP、^SPVIXSTER（和 ^SPVXSP 同值），以及 ^SPVXMPI、^SPVXMPIT、^SPVXSPI、^SPVXSPIT。後四個在最近幾個交易日的升跌方向和相關 ETF 相反，不是這些產品的基準，所以沒有存檔。^VXXIDSP 等代號的日線時間戳是下一日 UTC 時間，日期會記成 2026-12-23，所以改用日期正確的 ^SPVXSP 和 ^SPVXMP。
+- 六隻 ETF 的 Yahoo 日線在 2026-12-22 的 close 是空值。按先前修正 12-22 的做法，用 Yahoo 在 12 月 22 日美東 16:00 的 regularMarketPrice 作為收市價：SVXY 55.38、VIXY 18.37、UVXY 17.59、VXX 19.20、UVIX 32.75、VXZ 48.12。開市、最高、最低和成交量用 Yahoo 日線當時的數值。12-22 的 adj_close 等於 close。
