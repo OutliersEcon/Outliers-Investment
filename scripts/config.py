@@ -62,6 +62,8 @@ ETF_GROUPS = [
         "asset_names": ["TSLA", "TSLL", "TSDD"],
         "yahoo": ["TSLA", "TSLL", "TSDD"],
         "leverage_ratios": [1, 2, -2],
+        # Direxion raised TSLL from 1.5x to 2x effective 2024-04-02.
+        "leverage_before": {1: (1.5, "2024-04-02")},
     },
     {
         "name": "CONL",
@@ -88,6 +90,43 @@ ETF_GROUPS = [
         "yahoo": ["NVDA", "NVDL", "NVDX"],
         "leverage_ratios": [1, 2, 2],
     },
+    {
+        "name": "AAPU",
+        "asset_names": ["AAPL", "AAPU", "AAPD"],
+        "yahoo": ["AAPL", "AAPU", "AAPD"],
+        "leverage_ratios": [1, 2, -1],
+        # Direxion raised AAPU from 1.5x to 2x effective 2024-04-02.
+        # A daily step ending before that date uses 1.5. AAPD stayed -1x.
+        "leverage_before": {1: (1.5, "2024-04-02")},
+    },
+    {
+        "name": "AMZU",
+        "asset_names": ["AMZN", "AMZU", "AMZD"],
+        "yahoo": ["AMZN", "AMZU", "AMZD"],
+        "leverage_ratios": [1, 2, -1],
+        "leverage_before": {1: (1.5, "2024-04-02")},
+    },
+    {
+        "name": "GGLL",
+        "asset_names": ["GOOGL", "GGLL", "GGLS"],
+        "yahoo": ["GOOGL", "GGLL", "GGLS"],
+        "leverage_ratios": [1, 2, -1],
+        "leverage_before": {1: (1.5, "2024-04-02")},
+    },
+    {
+        "name": "ANTU",
+        "asset_names": ["ANT", "ANTU", "ANTY"],
+        "yahoo": ["ANT", "ANTU", "ANTY"],
+        "leverage_ratios": [1, 2, -2],
+    },
+    {
+        # SPCH is the more heavily traded 2x long SpaceX ETF.
+        # SPCF is also +2x and is archived, but this pair uses SPCH and -2x SSPC.
+        "name": "SPCH",
+        "asset_names": ["SPCX", "SPCH", "SSPC"],
+        "yahoo": ["SPCX", "SPCH", "SSPC"],
+        "leverage_ratios": [1, 2, -2],
+    },
 ]
 
 
@@ -108,6 +147,8 @@ ARCHIVE_ONLY_SYMBOLS = [
     "^ICESEMI",
     "^ICESEMIT",
     "^ICESEMIN",
+    # ProShares Ultra SpaceX, +2x SPCX. Archived for comparison, not a published report.
+    "SPCF",
 ]
 
 def all_yahoo_symbols():

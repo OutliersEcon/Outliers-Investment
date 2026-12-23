@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Fetch Yahoo Finance daily OHLC (use Close, not Adj Close) into JSONL.
+"""Fetch Yahoo Finance daily OHLC, including adj_close, into JSONL.
 
-GOOGLEFINANCE('price') historical bars align with Yahoo split-adjusted Close,
-not dividend-adjusted Adj Close. Proven by overlapping SSG/TQQQ history vs Sheets.
+Decay reports use adj_close. Yahoo revises earlier adj_close after a dividend
+or distribution, so each run re-downloads the full history and refreshes
+adj_close on every stored date. A bar whose close is still null is skipped,
+so a previously stored completed day is kept.
 """
 from __future__ import annotations
 
@@ -109,13 +111,11 @@ def fetch_symbol(symbol: str, data_dir: Path, full: bool = False) -> dict:
     path = data_dir / symbol_to_filename(symbol)
     existing = load_jsonl(path)
     now = int(datetime.now(tz=timezone.utc).timestamp())
-    if full or not existing:
-        period1 = int(datetime(2000, 1, 1, tzinfo=timezone.utc).timestamp())
-    else:
-        # refresh last ~40 calendar days to catch late corrections / splits
-        last = existing[-1]["date"]
-        y, m, d = map(int, last.split("-"))
-        period1 = int(datetime(y, m, d, tzinfo=timezone.utc).timestamp()) - 40 * 86400
+    # Always pull the full history. adj_close for earlier dates changes when
+    # Yahoo applies a later distribution, and a 40-day window would leave the
+    # older adj_close on the previous adjustment basis.
+    period1 = int(datetime(2000, 1, 1, tzinfo=timezone.utc).timestamp())
+    _ = full  # --full is kept for compatibility; incremental mode now does the same.
     payload = yahoo_chart(symbol, period1, now + 86400)
     new_rows = bars_from_chart(payload)
     merged = merge_by_date(existing, new_rows)

@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Compute True Decay reports. Formula and period rules match Apps Script decay.gs / report.gs."""
+"""Compute True Decay reports.
+
+Formula and period rules match Apps Script decay.gs / report.gs.
+Prices are Yahoo adj_close (split- and distribution-adjusted), not close.
+If a fund changed its daily leverage multiple, each daily step uses the
+multiple that was in effect on the ending date of that step.
+"""
 from __future__ import annotations
 
 import argparse
@@ -26,7 +32,7 @@ def fmt_pct(decay: float) -> str:
     return (("+" if decay >= 0 else "") + s + "%")
 
 
-def load_close_series(data_dir: Path, symbol: str) -> dict[str, float]:
+def load_price_series(data_dir: Path, symbol: str) -> dict[str, float]:
     path = data_dir / symbol_to_filename(symbol)
     if not path.exists():
         raise FileNotFoundError(path)
@@ -35,18 +41,61 @@ def load_close_series(data_dir: Path, symbol: str) -> dict[str, float]:
         if not line.strip():
             continue
         row = json.loads(line)
-        c = row.get("close")
+        c = row.get("adj_close")
         if c is None:
             continue
         out[row["date"]] = float(c)
     return out
 
 
+
+def leverage_on(group: dict, asset_index: int, day: date) -> float:
+    """Daily leverage in effect on `day`, the ending date of a step."""
+    current = group["leverage_ratios"][asset_index]
+    before = (group.get("leverage_before") or {}).get(asset_index)
+    if not before:
+        return current
+    old, change = before
+    if day.isoformat() < change:
+        return old
+    return current
+
+
+def period_decay(rows, i0: int, i1: int, asset_index: int, group: dict):
+    """Decay from rows[i0] to rows[i1].
+
+    With a constant leverage this is the original formula.
+    If leverage changes inside the window, the benchmark is the product of
+    each daily underlying move raised to the leverage in effect that day.
+    """
+    start = rows[i0]
+    end = rows[i1]
+    levs = [leverage_on(group, asset_index, rows[i][0]) for i in range(i0 + 1, i1 + 1)]
+    if not levs:
+        return None
+    if any(x != levs[0] for x in levs):
+        bench = 1.0
+        for i in range(i0 + 1, i1 + 1):
+            prev_u = rows[i - 1][1]
+            cur_u = rows[i][1]
+            if prev_u == 0 or cur_u == 0:
+                return None
+            bench *= (cur_u / prev_u) ** leverage_on(group, asset_index, rows[i][0])
+        start_l = start[asset_index + 1]
+        end_l = end[asset_index + 1]
+        if start_l == 0 or bench == 0:
+            return None
+        return (end_l / start_l) / bench - 1
+    return calculate_decay(
+        start[1], end[1], start[asset_index + 1], end[asset_index + 1], levs[0]
+    )
+
+
 def join_group(data_dir: Path, group: dict) -> list[tuple[date, float, float, float]]:
     s0, s1, s2 = group["yahoo"]
-    m0 = load_close_series(data_dir, s0)
-    m1 = load_close_series(data_dir, s1)
-    m2 = load_close_series(data_dir, s2)
+    m0 = load_price_series(data_dir, s0)
+    m1 = load_price_series(data_dir, s1)
+    m2 = load_price_series(data_dir, s2)
     common = sorted(set(m0) & set(m1) & set(m2))
     rows = []
     for d in common:
@@ -68,25 +117,32 @@ def last_of_year(rows):
     return [y[k] for k in sorted(y)]
 
 
-def daily_lines(rows, asset_index, lev, n=6):
-    last = rows[-(n + 1) :]
+def daily_lines(rows, asset_index, group, n=6):
+    start = max(0, len(rows) - (n + 1))
     out = []
-    for i in range(1, len(last)):
-        p, c = last[i - 1], last[i]
-        dec = calculate_decay(p[1], c[1], p[asset_index + 1], c[asset_index + 1], lev)
+    for i in range(start + 1, len(rows)):
+        dec = period_decay(rows, i - 1, i, asset_index, group)
         if dec is None:
             continue
+        c = rows[i]
         label = f"{c[0].year}年{c[0].month}月{c[0].day}日"
         out.append(f"{label}: {fmt_pct(dec)}")
     return out
 
 
-def monthly_lines(rows, asset_index, lev, n=6):
+def index_of(rows, day):
+    for i, row in enumerate(rows):
+        if row[0] == day:
+            return i
+    raise KeyError(day)
+
+
+def monthly_lines(rows, asset_index, group, n=6):
     months = last_of_month(rows)
     out = []
     for i in range(1, len(months)):
         p, c = months[i - 1], months[i]
-        dec = calculate_decay(p[1], c[1], p[asset_index + 1], c[asset_index + 1], lev)
+        dec = period_decay(rows, index_of(rows, p[0]), index_of(rows, c[0]), asset_index, group)
         if dec is None:
             continue
         label = f"{c[0].year:04d}-{c[0].month:02d}"
@@ -94,12 +150,12 @@ def monthly_lines(rows, asset_index, lev, n=6):
     return out[-n:]
 
 
-def yearly_lines(rows, asset_index, lev, n=6):
+def yearly_lines(rows, asset_index, group, n=6):
     years = last_of_year(rows)
     out = []
     for i in range(1, len(years)):
         p, c = years[i - 1], years[i]
-        dec = calculate_decay(p[1], c[1], p[asset_index + 1], c[asset_index + 1], lev)
+        dec = period_decay(rows, index_of(rows, p[0]), index_of(rows, c[0]), asset_index, group)
         if dec is None:
             continue
         label = f"{c[0].year:04d}"
@@ -145,10 +201,9 @@ def telegram_text(group, rows, days=6, months=6, years=6) -> str:
     parts = []
     for asset_index in (1, 2):
         name = group["asset_names"][asset_index]
-        lev = group["leverage_ratios"][asset_index]
-        d = "\n".join(daily_lines(rows, asset_index, lev, days))
-        m = "\n".join(monthly_lines(rows, asset_index, lev, months))
-        y = "\n".join(yearly_lines(rows, asset_index, lev, years))
+        d = "\n".join(daily_lines(rows, asset_index, group, days))
+        m = "\n".join(monthly_lines(rows, asset_index, group, months))
+        y = "\n".join(yearly_lines(rows, asset_index, group, years))
         parts.append(
             f"{name}：\n"
             f"------------------------------\n"
@@ -164,7 +219,7 @@ def build_reports_index(tickers: list[str]) -> str:
     lines = [
         "# True Decay 報告列表",
         "",
-        "由 Yahoo Finance 日線（Close，分割調整、非股息調整）自動計算。",
+        "由 Yahoo Finance 日線（adj_close，分割及分派調整）自動計算。",
         "",
     ]
     for t in sorted(tickers):
@@ -207,10 +262,9 @@ def main():
             )
         for asset_index in (1, 2):
             name = group["asset_names"][asset_index]
-            lev = group["leverage_ratios"][asset_index]
-            daily = daily_lines(rows, asset_index, lev)
-            monthly = monthly_lines(rows, asset_index, lev)
-            yearly = yearly_lines(rows, asset_index, lev)
+            daily = daily_lines(rows, asset_index, group)
+            monthly = monthly_lines(rows, asset_index, group)
+            yearly = yearly_lines(rows, asset_index, group)
             md = format_markdown(name, daily, monthly, yearly)
             tickers.append(name)
             out_path = reports_dir / f"{name}.md"
