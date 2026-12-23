@@ -8,14 +8,14 @@
 {"date":"2026-12-22","open":null,"high":null,"low":null,"close":123.45,"adj_close":null,"volume":null,"source":"yahoo"}
 ```
 
-- **計算只用 close**（分割調整、唔用股息調整）。
-- 這同舊 Google Sheets GOOGLEFINANCE price 口徑一致；adj_close 只作參考存檔。
+- **計算用 adj_close**（分割及股息／分派調整）。close 仍然保存。
+- 舊流程曾用 close，以配合 Google Sheets GOOGLEFINANCE price。2026-12-23 起改用 adj_close，避免把現金分派當成 decay。
 - ^NDX 存成 NDX_index_daily.jsonl。
 
 ## 更新
 
 ```bash
-python3 scripts/fetch_yahoo_daily.py          # 增量（重拉最近約 40 日）
+python3 scripts/fetch_yahoo_daily.py          # 重拉完整歷史，更新所有日期的 adj_close
 python3 scripts/fetch_yahoo_daily.py --full   # 由 2000-01-01 重拉
 ```
 
@@ -30,7 +30,7 @@ GitHub Action 在美股交易日收市後自動跑。
 | prices/data/ICESEMIT_index_daily.jsonl | ^ICESEMIT | NYSE Semiconductor Index (TR)，總報酬版本。Direxion 資料表以 ICESEMIT 作為 SOXL／SOXS 的目標指數。Yahoo 目前只有最近一日。 |
 | prices/data/ICESEMIN_index_daily.jsonl | ^ICESEMIN | NYSE Semiconductor Index (NTR)，淨總報酬版本。Yahoo 目前只有最近一日。 |
 
-- 來源：Yahoo Finance chart API（v8），欄位同其他日線檔一樣，計算時用 close。
+- 來源：Yahoo Finance chart API（v8），欄位同其他日線檔一樣，計算時用 adj_close。
 - ^BCBCLI 列在 scripts/config.py 的 ARCHIVE_ONLY_SYMBOLS，由 all_yahoo_symbols() 一併交給每日 GitHub Action 更新，所以會逐日追加。
 - 它不在 ETF_GROUPS 內，因此 scripts/compute_decay_reports.py 不會讀它，也不會產生 SCO／UCO 報告。
 - 限制：Yahoo 在 2026-12-22 才開始提供 ^BCBCLI，之前沒有歷史；存檔由 2026-12-22 開始累積。不要用 USO 代替。

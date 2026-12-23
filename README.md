@@ -4,8 +4,8 @@
 
 ## 而家點運作
 
-1. GitHub Action 用 Yahoo Finance 拉日線（close）。
-2. `scripts/compute_decay_reports.py` 用同舊 Apps Script **完全相同** 嘅公式同期間規則計算。
+1. GitHub Action 用 Yahoo Finance 拉日線，並保存 close 同 adj_close。
+2. `scripts/compute_decay_reports.py` 用 adj_close 計算。公式同期間規則同舊 Apps Script 相同；若基金中途改過每日槓桿倍數，跨過改動日的期間會按每日當時倍數計算。
 3. 更新 `reports/*.md`（GitHub Pages）同 `telegram-cache/*.txt`（畀 Telegram bot 讀）。
 
 公式：
