@@ -76,13 +76,20 @@ ETF_GROUPS = [
         "yahoo": ["TSLA", "TSLL", "TSDD"],
         "leverage_ratios": [1, 2, -2],
         # Direxion raised TSLL from 1.5x to 2x effective 2024-04-02.
-        "leverage_before": {1: (1.5, "2024-04-02")},
+        # GraniteShares raised TSDD from -1.5x to -2x; the press release of
+        # 2024-01-22 gives no separate effective date. Prices show about -1.5x
+        # before 2024-01-22 and about -2x from the 2024-01-22 close, so
+        # 2024-01-22 is the first daily step that uses -2.
+        "leverage_before": {1: (1.5, "2024-04-02"), 2: (-1.5, "2024-01-22")},
     },
     {
         "name": "CONL",
         "asset_names": ["COIN", "CONL", "CONI"],
         "yahoo": ["COIN", "CONL", "CONI"],
         "leverage_ratios": [1, 2, -1],  # CONI is -1 in live Apps Script; do not change
+        # GraniteShares raised CONL from 1.5x to 2x (press release 2024-01-22).
+        # 2024-01-22 is the first daily step that uses 2. CONI is unchanged.
+        "leverage_before": {1: (1.5, "2024-01-22")},
     },
     {
         "name": "YINN",
@@ -102,6 +109,9 @@ ETF_GROUPS = [
         "asset_names": ["NVDA", "NVDL", "NVDX"],
         "yahoo": ["NVDA", "NVDL", "NVDX"],
         "leverage_ratios": [1, 2, 2],
+        # GraniteShares raised NVDL from 1.5x to 2x (press release 2024-01-22).
+        # 2024-01-22 is the first daily step that uses 2. NVDX is unchanged.
+        "leverage_before": {1: (1.5, "2024-01-22")},
     },
     {
         "name": "AAPU",
