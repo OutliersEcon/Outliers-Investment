@@ -120,6 +120,12 @@
 | [CONL](CONL.md) | 2 | Bitcoin |
 | [CONI](CONI.md) | -2 | Bitcoin |
 
+### VIX Futures
+
+| Ticker | Leverage Ratio | Underlying |
+| :---------------: | :--------------: | :----------: |
+| [SVIX](SVIX.md) | 1 | SHORTVOL |
+
 ***
 
 [Telegram bot](https://t.me/LeveragedETF_bot)

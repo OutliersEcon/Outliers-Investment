@@ -18,6 +18,7 @@
 |------|------|------|
 | SSO／SDS、UPRO／SPXS、SPXL／SPXU、SH／SPDN | ^SP500TR（S&P 500 總回報指數） | prices/data/SP500TR_index_daily.jsonl |
 | TQQQ／SQQQ、QLD／QID | QQQ 的 adj_close（Nasdaq-100 總回報的代替） | prices/data/QQQ_daily.jsonl |
+| SVIX | ^SHORTVOL（Short VIX Futures Index，超額回報指數；SVIX 相對它為 1 倍） | prices/data/SHORTVOL_index_daily.jsonl |
 
 - S&P 500（^GSPC）和 Nasdaq-100（^NDX）本身是價格指數，成分股除息時指數會下跌，但不會把股息加回去。槓桿 ETF 每日追蹤的是含股息的回報，所以用價格指數時，股息會被算進 decay。
 - ^SP500TR 假設股息在除息日再投資。SPY 的 adj_close 很接近它，但 SPY 已扣除自身費用。
