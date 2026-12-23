@@ -258,6 +258,30 @@ ARCHIVE_ONLY_SYMBOLS = [
     # S&P 500 groups now use ^SP500TR; Nasdaq-100 groups now use QQQ adj_close.
     "SPY",
     "^NDX",
+    # VIX futures benchmarks and products (2026-12-23). Yahoo daily history for
+    # these benchmarks is only the latest day, so the archives start 2026-12-22.
+    # Not in ETF_GROUPS: no decay report until the archives are long enough.
+    # Do not substitute ^VIX, ^SHORTVOL, ^LONGVOL for the S&P indexes, or a
+    # series built from individual contracts.
+    # ^SPVXSP = S&P 500 VIX Short-Term Futures Index (excess return; ProShares
+    #   names SPVXSPID). Benchmark of SVXY (-0.5x since 2018-02-28, -1x before),
+    #   UVXY (1.5x since 2018-02-28, 2x before) and VIXY (1x).
+    # ^SPVXMP = S&P 500 VIX Mid-Term Futures Index (excess return).
+    # ^LONGVOL = Long VIX Futures Index, benchmark of UVIX (2x).
+    # VXX tracks the total-return SPVXSTR and VXZ the total-return SPVXMTR
+    #   (Barclays pages). Yahoo has no symbol for either TR index, so their
+    #   excess-return versions above are archived instead; the two differ by
+    #   T-bill interest.
+    # ETFs archived because later reports need their prices.
+    "^SPVXSP",
+    "^SPVXMP",
+    "^LONGVOL",
+    "SVXY",
+    "VIXY",
+    "UVXY",
+    "VXX",
+    "UVIX",
+    "VXZ",
 ]
 
 def all_yahoo_symbols():
